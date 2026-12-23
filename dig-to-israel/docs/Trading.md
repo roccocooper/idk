@@ -23,7 +23,8 @@ The tests restart the game from every save point of a trade and always end with 
 
 ## Before switching it on
 
-- Read Roblox's current rules on trading and on paid random items. Items that came from Robux should stay untradable.
+- Roblox decides per player whether items bought with Robux, or with coins, may be traded: the `IsPaidItemTradingAllowed` flag. Players without it must not be able to trade ([paid random items policy](https://create.roblox.com/docs/production/monetization/paid-random-items), read December 2026). Eggs and crates are bought with coins, so the wiring below checks it for everyone.
+- Read the rest of that policy too, and decide whether items that came straight from Robux stay untradable.
 - Two accounts of one person can trade freely. That is normal, but it makes gifts to a main account easy.
 
 ## Saved field: `trades`
@@ -35,12 +36,24 @@ The tests restart the game from every save point of a trade and always end with 
 Add the part `Trading = part("Trading", "TradingService")` and these fields to the hub's table. Without `canTrade` nobody can trade.
 
 ```lua
-canTrade = function(player)
-	return DataService.isPersistent(player) -- assumed: true only when this session's saves reach the cloud
+canTrade = function(player) -- must not yield: it is asked again in the middle of a trade
+	return mayTrade[player] == true
+		and DataService.isPersistent(player) -- assumed: true only when this session's saves reach the cloud
 end,
 tradable = function(itemKey, profile) -- optional
 	return not RobuxItems[itemKey]
 end,
+```
+
+Fill `mayTrade` when a player joins, and clear it when they leave. If the lookup fails, trading stays off for them:
+
+```lua
+task.spawn(function()
+	local ok, policy = pcall(PolicyService.GetPolicyInfoForPlayerAsync, PolicyService, player)
+	if ok and player.Parent then
+		mayTrade[player] = policy.IsPaidItemTradingAllowed == true
+	end
+end)
 ```
 
 `DataService.save` must return true **only after a real cloud write**. The whole design rests on that. `hub.leave` must run before the last save.

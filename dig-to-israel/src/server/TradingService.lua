@@ -9,6 +9,7 @@ local DECLINE_SECONDS = 60
 
 -- Extra deps:
 --   canTrade(player) -> boolean   true only when this session's saves really reach the cloud.
+--                                 and Roblox lets them trade (docs/Trading.md). Must not yield.
 --                                 Without it nobody can trade.
 --   tradable(itemKey, profile) -> boolean   optional veto, for items that came from Robux
 --   gained(player, items)         optional, called after a trade. Must not yield
