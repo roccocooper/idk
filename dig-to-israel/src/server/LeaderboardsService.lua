@@ -25,6 +25,8 @@ function LeaderboardsService.new(deps: any): any
 	local service: any = {}
 
 	local sessions: { [any]: Session } = {}
+	-- Players who left and whose last scores are not all accepted yet.
+	local leaving: { [Session]: boolean } = {}
 	local cache: { [string]: Cached } = {}
 	local failing: { [string]: boolean } = {}
 	local refreshAt: { [string]: number } = {}
@@ -59,7 +61,8 @@ function LeaderboardsService.new(deps: any): any
 		if not allowed(session) then
 			return {}
 		end
-		return rules.entries(deps.read(session.player), deps.now(), live)
+		local ok, profile = pcall(deps.read, session.player)
+		return if ok then rules.entries(profile, deps.now(), live) else {}
 	end
 
 	-- One pass over the boards. True when everything it tried was accepted.
@@ -101,7 +104,7 @@ function LeaderboardsService.new(deps: any): any
 		if final then
 			session.tries += 1
 			if clean or session.tries >= FINAL_TRIES then
-				sessions[session.player] = nil
+				leaving[session] = nil
 			end
 		end
 	end
@@ -151,10 +154,12 @@ function LeaderboardsService.new(deps: any): any
 	-- Reads the profile before returning, so it can be released straight after.
 	function service.leave(player: any)
 		local session = sessions[player]
-		if not session or session.final then
+		if not session then
 			return
 		end
+		sessions[player] = nil
 		session.final = scores(session)
+		leaving[session] = true
 		start(function()
 			flush(session)
 		end)
@@ -166,10 +171,16 @@ function LeaderboardsService.new(deps: any): any
 		end
 		local now = deps.now()
 		local due: { Session } = {}
-		for _, session in sessions do
+		local function consider(session: Session)
 			if now >= session.nextAt and not session.busy then
 				table.insert(due, session)
 			end
+		end
+		for _, session in sessions do
+			consider(session)
+		end
+		for session in leaving do
+			consider(session)
 		end
 		for _, session in due do
 			start(function()
@@ -179,11 +190,12 @@ function LeaderboardsService.new(deps: any): any
 		start(refresh)
 	end
 
-	-- Players whose final scores are still on their way. For BindToClose.
+	-- Players whose final scores are being sent right now. For BindToClose: it leaves out
+	-- failed ones, because a closing server has no time for their next try.
 	function service.pending(): number
 		local count = 0
-		for _, session in sessions do
-			if session.final then
+		for session in leaving do
+			if session.busy then
 				count += 1
 			end
 		end
@@ -220,7 +232,8 @@ function LeaderboardsService.new(deps: any): any
 	function service.boards(): { any }
 		local all = {}
 		for _, info in rules.BOARDS do
-			table.insert(all, service.board(info.id))
+			local shown: any = service.board(info.id)
+			table.insert(all, shown)
 		end
 		return all
 	end

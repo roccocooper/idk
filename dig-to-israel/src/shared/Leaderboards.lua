@@ -180,7 +180,7 @@ function Leaderboards.rows(raw: any, excluded: { [number]: boolean }): { Row }?
 	end
 	local found: { { userId: number, value: number, order: number } } = {}
 	local seen: { [number]: boolean } = {}
-	for order, item in ipairs(raw) do
+	for order, item in ipairs(raw :: { any }) do
 		if type(item) == "table" and Leaderboards.isUserId(item.userId) and Leaderboards.isValue(item.value) then
 			if not excluded[item.userId] and not seen[item.userId] then
 				seen[item.userId] = true
