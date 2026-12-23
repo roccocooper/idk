@@ -2,6 +2,7 @@
 # Runs every spec with the luau CLI and type-checks the modules.
 # Usage: ./run-tests.sh [Name]   (LUAU_DIR points at the folder holding luau and luau-analyze)
 set -u
+shopt -s nullglob
 cd "$(dirname "$0")"
 bin="${LUAU_DIR:+$LUAU_DIR/}"
 status=0

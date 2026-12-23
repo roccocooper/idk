@@ -7,6 +7,7 @@ These modules are written against the notes in DigToIsrael-Brain, not the game s
 - `src/shared/<Name>.lua`: pure rules and data. No Roblox globals, no `require`, no yielding. Time, random numbers and config values come in as arguments.
 - `src/server/<Name>Service.lua`: thin server layer. `Service.new(deps)` returns an object. It never touches a DataStore, a remote or a Roblox service directly, so it runs in the plain `luau` CLI too.
 - `tests/<Name>.spec.luau`: run with `luau`. Uses `tests/support/testkit.luau`.
+- `src/server/Systems.lua`: joins all the services behind one set of hooks. See `README.md`.
 - `docs/<Name>.md`: rules, saved data and wiring for that system.
 
 ## What the game supplies (`deps`)

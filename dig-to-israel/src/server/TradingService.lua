@@ -11,7 +11,7 @@ local DECLINE_SECONDS = 60
 --   canTrade(player) -> boolean   true only when this session's saves really reach the cloud.
 --                                 Without it nobody can trade.
 --   tradable(itemKey, profile) -> boolean   optional veto, for items that came from Robux
---   gained(draft, items)          optional, runs in its own update after the trade
+--   gained(player, items)         optional, called after a trade. Must not yield
 function TradingService.new(deps: any): any
 	local rules = deps.rules
 	local service = {}
@@ -266,9 +266,8 @@ function TradingService.new(deps: any): any
 		for side, player in { a, b } do
 			local got = session.offers[3 - side]
 			if deps.gained and next(got) ~= nil then
-				change(player, function(draft: any)
-					deps.gained(draft, table.clone(got))
-				end)
+				-- The trade has already gone through, so nothing here may stop it.
+				pcall(deps.gained, player, table.clone(got))
 			end
 			deps.toast(player, "Trade complete! Enjoy your new items!")
 		end

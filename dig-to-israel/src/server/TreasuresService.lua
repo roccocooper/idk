@@ -37,6 +37,17 @@ function TreasuresService.new(deps: any): any
 		end
 	end
 
+	-- Hands out the title to players who earned it before there were titles.
+	function service.join(player: any)
+		local profile = deps.read(player)
+		local grant = grantTitle
+		if grant and profile and rules.claimStatus(profile, rules.ALL) == "claimed" then
+			deps.update(player, function(draft: any)
+				grant(draft, rules.TITLE)
+			end)
+		end
+	end
+
 	function service.handle(player: any, payload: any): boolean
 		if type(payload) ~= "table" or payload.kind ~= "claimTreasureSet" then
 			return false
