@@ -5,6 +5,7 @@ local TreasuresService = {}
 -- deps: the CONTRACT.md table, plus optional grantTitle(draft, titleId), called inside the claim update.
 function TreasuresService.new(deps: any): any
 	local rules = deps.rules
+	local grantTitle: ((draft: any, titleId: string) -> ())? = deps.grantTitle
 	local service = {}
 
 	function service.announce(player: any, result: any)
@@ -57,8 +58,8 @@ function TreasuresService.new(deps: any): any
 		local claimed: any = nil
 		deps.update(player, function(draft: any)
 			claimed = rules.claim(draft, set)
-			if claimed and claimed.title and deps.grantTitle then
-				deps.grantTitle(draft, claimed.title)
+			if claimed and claimed.title and grantTitle then
+				grantTitle(draft, claimed.title)
 			end
 		end)
 		if claimed then

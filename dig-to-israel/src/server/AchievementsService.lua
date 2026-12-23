@@ -4,17 +4,18 @@ local AchievementsService = {}
 
 local ACTION = "claimAchievement"
 
-function AchievementsService.new(deps: any)
+function AchievementsService.new(deps: any): any
 	local rules = deps.rules
+	local grantTitle: ((draft: any, titleId: string) -> ())? = deps.grantTitle
 	local service = {}
 
 	-- Creates or repairs the saved field and hands out titles missed earlier. Says nothing.
 	function service.join(player: any)
 		deps.update(player, function(draft: any)
 			rules.record(draft, {}, deps.now())
-			if deps.grantTitle then
+			if grantTitle then
 				for _, title in rules.titles(draft) do
-					deps.grantTitle(draft, title)
+					grantTitle(draft, title)
 				end
 			end
 		end)
@@ -45,8 +46,8 @@ function AchievementsService.new(deps: any)
 		local paid: any = nil
 		deps.update(player, function(draft: any)
 			paid = rules.claim(draft, payload.track, payload.tier)
-			if paid and paid.title and deps.grantTitle then
-				deps.grantTitle(draft, paid.title)
+			if paid and paid.title and grantTitle then
+				grantTitle(draft, paid.title)
 			end
 		end)
 		if paid then

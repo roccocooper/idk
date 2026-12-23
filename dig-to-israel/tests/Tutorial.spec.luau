@@ -245,9 +245,10 @@ test("a new player who skipped by accident picks up where they were", function()
 	local view = Tutorial.view(game.profiles[player], NOW)
 	equal({ view.mode, view.step }, { "guide", 3 })
 	equal(#game.funnel, 2)
+	game.profiles[player].coins = 200
 	buyShovel(deps, service, player)
 	equal(#game.funnel, 3)
-	equal(game.profiles[player].coins, 8 - 200 + 60)
+	equal(game.profiles[player].coins, 60)
 end)
 
 test("tips run on real actions, end by themselves and never pay", function()

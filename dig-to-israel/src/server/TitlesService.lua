@@ -2,9 +2,9 @@
 -- Equip requests, unlock messages and the overhead title line. Rules live in src/shared/Titles.
 local TitlesService = {}
 
-function TitlesService.new(deps: any)
+function TitlesService.new(deps: any): any
 	local Titles = deps.rules
-	local present: any = deps.present
+	local present: ((player: any, display: any) -> ())? = deps.present
 	local service = {}
 
 	-- Title text now overhead, or false for none. No entry until the player has joined.

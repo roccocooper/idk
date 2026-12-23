@@ -188,7 +188,7 @@ function Leaderboards.rows(raw: any, excluded: { [number]: boolean }): { Row }?
 			end
 		end
 	end
-	table.sort(found, function(a, b)
+	table.sort(found, function(a: any, b: any)
 		if a.value ~= b.value then
 			return a.value > b.value
 		end

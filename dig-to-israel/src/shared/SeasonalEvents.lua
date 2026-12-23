@@ -218,10 +218,19 @@ local function eachWindow(now: number, ahead: number, visit: (Window) -> ())
 	end
 end
 
+-- The last answer of `active`, good for one UTC hour: windows open and close on the hour.
+-- Digging asks many times a second, and the calendar maths is too slow for that.
+local cachedHour = -1
+local cachedWindow: Window? = nil
+
 -- The event running at `now`, or nil.
 function SeasonalEvents.active(now: number): Window?
 	if not validTime(now) then
 		return nil
+	end
+	local hour = now // 3600
+	if hour == cachedHour then
+		return cachedWindow
 	end
 	local found: Window? = nil
 	eachWindow(now, 1, function(window)
@@ -229,6 +238,7 @@ function SeasonalEvents.active(now: number): Window?
 			found = window
 		end
 	end)
+	cachedHour, cachedWindow = hour, found
 	return found
 end
 

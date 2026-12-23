@@ -51,7 +51,7 @@ function TradingService.new(deps: any): any
 		if player then
 			local ok, problem = pcall(deps.update, player, mutator)
 			if not ok then
-				warn("Trading update failed: " .. tostring(problem))
+				print("Trading update failed: " .. tostring(problem))
 			end
 		end
 	end
